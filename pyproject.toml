@@ -1,0 +1,35 @@
+[project]
+name = "mcp-vaction"
+version = "0.1.0"
+description = "MCP server for processing Korean vacation request documents"
+requires-python = ">=3.13"
+dependencies = [
+    "mcp[cli]>=1.0.0",
+    "python-docx>=1.0.0",
+    "holidays>=0.58",
+]
+
+[project.urls]
+Repository = "https://github.com/game2gather/mcp-vacation"
+Homepage = "https://github.com/game2gather/mcp-vacation"
+Issues = "https://github.com/game2gather/mcp-vacation/issues"
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+]
+
+[project.scripts]
+mcp-vaction = "mcp_vaction.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --cov=src/mcp_vaction --cov-report=term-missing"

@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "mcp-vaction": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/Users/junghosuh/Projects/mcp/mcp-vacation",
+        "run",
+        "mcp-vaction"
+    ],
+      "env": {
+        "VACATION_TEMPLATE_PATH": "/Users/junghosuh/Projects/mcp/mcp-vacation/test_data/_휴가신청서_홍길동.docx",
+        "VACATION_OUTPUT_DIR": "/Users/junghosuh/Projects/mcp/mcp-vacation/test_data"
+      }
+    }
+  }
+}
