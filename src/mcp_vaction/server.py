@@ -311,8 +311,50 @@ def parse_date_korean(text: str, current_date: datetime = None) -> tuple[datetim
     if "오늘" in text:
         return current_date, None
     if "내일" in text:
-        from datetime import timedelta
         return current_date + timedelta(days=1), None
+
+    # Handle day-of-week expressions (요일 파싱)
+    weekday_map = {
+        "월요일": 0, "화요일": 1, "수요일": 2, "목요일": 3,
+        "금요일": 4, "토요일": 5, "일요일": 6
+    }
+
+    # Check for day-of-week pattern
+    weekday_match = None
+    target_weekday = None
+    for day_name, day_num in weekday_map.items():
+        if day_name in text:
+            weekday_match = day_name
+            target_weekday = day_num
+            break
+
+    if weekday_match is not None:
+        current_weekday = current_date.weekday()
+
+        # Determine if it's "이번주" or "차주/다음주"
+        is_next_week = any(keyword in text for keyword in ["차주", "다음주", "다음 주"])
+        is_this_week = any(keyword in text for keyword in ["이번주", "이번 주", "금주"])
+
+        # Calculate the date
+        # Days until target weekday from start of current week
+        days_from_week_start = target_weekday - current_weekday
+
+        if is_next_week:
+            # Next week: add 7 days to this week's target day
+            days_offset = days_from_week_start + 7
+        elif is_this_week:
+            # This week: use current week's target day
+            days_offset = days_from_week_start
+        else:
+            # No week specifier: find the nearest future occurrence
+            if days_from_week_start <= 0:
+                # Already passed this week, go to next week
+                days_offset = days_from_week_start + 7
+            else:
+                days_offset = days_from_week_start
+
+        result_date = current_date + timedelta(days=days_offset)
+        return result_date, None
 
     # Try parsing "YYYY년 M월 D일" format first (with explicit year)
     pattern_with_year = r'(\d{4})년\s*(\d{1,2})월\s*(\d{1,3})일'
@@ -389,7 +431,7 @@ def parse_date_korean(text: str, current_date: datetime = None) -> tuple[datetim
         except ValueError as e:
             return None, f"유효하지 않은 날짜입니다: {year}년 {month}월 {day}일 (예: {month}월은 {day}일까지 없습니다)"
 
-    return None, "날짜 형식을 인식할 수 없습니다. 예시: '10월 23일', '2026년 1월 6일', '오늘'"
+    return None, "날짜 형식을 인식할 수 없습니다. 예시: '10월 23일', '2026년 1월 6일', '오늘', '차주 수요일'"
 
 
 def parse_date_range_korean(text: str, current_date: datetime = None) -> tuple[datetime | None, datetime | None, str | None, str | None, str | None]:

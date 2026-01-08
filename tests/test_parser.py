@@ -126,6 +126,66 @@ class TestParseDateKorean:
         assert result is None
         assert "날짜 형식을 인식할 수 없습니다" in error
 
+    def test_next_week_weekday(self):
+        """Test parsing '차주 수요일' (next week Wednesday)."""
+        # 2026-01-08 is Thursday (weekday=3)
+        current_date = datetime(2026, 1, 8)
+
+        # 차주 수요일 = 2026-01-14 (Wednesday of next week)
+        result, error = parse_date_korean("차주 수요일", current_date)
+        assert result == datetime(2026, 1, 14)
+        assert error is None
+
+        # 다음주 월요일 = 2026-01-12
+        result, error = parse_date_korean("다음주 월요일", current_date)
+        assert result == datetime(2026, 1, 12)
+        assert error is None
+
+        # 다음 주 금요일 = 2026-01-16
+        result, error = parse_date_korean("다음 주 금요일", current_date)
+        assert result == datetime(2026, 1, 16)
+        assert error is None
+
+    def test_this_week_weekday(self):
+        """Test parsing '이번주 금요일' (this week Friday)."""
+        # 2026-01-08 is Thursday (weekday=3)
+        current_date = datetime(2026, 1, 8)
+
+        # 이번주 금요일 = 2026-01-09
+        result, error = parse_date_korean("이번주 금요일", current_date)
+        assert result == datetime(2026, 1, 9)
+        assert error is None
+
+        # 이번 주 월요일 = 2026-01-05 (already passed, but "이번주" explicitly means this week)
+        result, error = parse_date_korean("이번 주 월요일", current_date)
+        assert result == datetime(2026, 1, 5)
+        assert error is None
+
+        # 금주 수요일 = 2026-01-07 (already passed)
+        result, error = parse_date_korean("금주 수요일", current_date)
+        assert result == datetime(2026, 1, 7)
+        assert error is None
+
+    def test_weekday_without_week_specifier(self):
+        """Test parsing weekday without week specifier (nearest future)."""
+        # 2026-01-08 is Thursday (weekday=3)
+        current_date = datetime(2026, 1, 8)
+
+        # 금요일 (no specifier) = 2026-01-09 (nearest future Friday)
+        result, error = parse_date_korean("금요일", current_date)
+        assert result == datetime(2026, 1, 9)
+        assert error is None
+
+        # 수요일 (no specifier) = 2026-01-14 (next Wednesday, since this week's passed)
+        result, error = parse_date_korean("수요일", current_date)
+        assert result == datetime(2026, 1, 14)
+        assert error is None
+
+        # 목요일 (today) = 2026-01-15 (next week, since today doesn't count as future)
+        result, error = parse_date_korean("목요일", current_date)
+        assert result == datetime(2026, 1, 15)
+        assert error is None
+
 
 class TestParseDateRangeKorean:
     """Tests for parse_date_range_korean function."""
